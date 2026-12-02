@@ -43,6 +43,9 @@ cudarc's `DevicePtr`, `DevicePtrMut` and `PushKernelArg`. Dropping one waits for
 
 - `ctx.as_cuda()` returns the cudarc `GpuContext` on the same GPU, matched by UUID. Nothing touches CUDA before the
   first call, and on a non-NVIDIA GPU it returns `Error::NoMatchingCudaDevice` without loading CUDA.
+- `stream.context().cu_device()` returns that context's raw `CUdevice`, with the same infallible signature as cudarc;
+  it panics if the Vulkan GPU has no usable matching CUDA device. `try_cu_device()` is the fallible form. Both return
+  a borrowed raw CUDA device identifier from the cached CUDA context.
 - `SharedSemaphore::new(&ctx)` creates a timeline semaphore both APIs can signal and wait on, for ordering your own
   Vulkan and CUDA work by hand: `cuda_signal`, `cuda_wait`, `vk_signal`, `vk_wait` and `vk_semaphore`.
 

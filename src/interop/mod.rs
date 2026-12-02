@@ -115,6 +115,25 @@ impl crate::driver::GpuContext {
     pub fn as_cuda(&self) -> Result<Arc<CudaContext>> {
         cuda_context(&self.device)
     }
+
+    /// The raw CUDA device on the same GPU.
+    ///
+    /// Returns an error if this context's GPU has no matching CUDA device. The returned value is
+    /// a borrowed raw CUDA device identifier from the cached CUDA context.
+    pub fn try_cu_device(&self) -> Result<sys::CUdevice> {
+        Ok(self.as_cuda()?.cu_device())
+    }
+
+    /// The raw CUDA device on the same GPU, like cudarc's `CudaContext::cu_device`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if this context's GPU has no matching CUDA device, or CUDA initialization fails.
+    /// Use [`Self::try_cu_device`] to handle those cases.
+    pub fn cu_device(&self) -> sys::CUdevice {
+        self.try_cu_device()
+            .expect("cudash context has no usable matching CUDA device")
+    }
 }
 
 impl crate::driver::GpuStream {
